@@ -68,6 +68,8 @@ class OutputSettings(typing.NamedTuple):
     margin_bottom: float = 20 * mm
     margin_left: float = 10 * mm
     margin_right: float = 10 * mm
+    font_size: float = 12.0
+    show_dimensions: bool = False
 
 
 class Method(enum.Enum):

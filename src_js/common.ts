@@ -262,7 +262,11 @@ export async function generate() {
         const state = getState();
         const dict = getDict();
 
-        const res = await fetch(`${generateUrl}?output_format=pdf`, {
+        const fontSizeValue = fontSizes[state.svg.fontSize];
+        const fontSize = 12.0 * fontSizeValue;
+        const showDimensions = state.svg.showDimensions;
+
+        const res = await fetch(`${generateUrl}?output_format=pdf&font_size=${fontSize}&show_dimensions=${showDimensions}`, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(state.result)

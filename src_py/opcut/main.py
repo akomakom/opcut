@@ -63,6 +63,12 @@ def create_argument_parser() -> argparse.ArgumentParser:
         '--panel', metavar='PANEL', default=None,
         help="panel identifier")
     generate.add_argument(
+        '--font-size', metavar='SIZE', type=float, default=12.0,
+        help="font size for text (default 12.0)")
+    generate.add_argument(
+        '--show-dimensions', action='store_true',
+        help="show dimensions on cut pieces")
+    generate.add_argument(
         '--output', metavar='PATH', type=Path, default=Path('-'),
         help="output file path or - for stdout")
     generate.add_argument(
@@ -104,6 +110,8 @@ def main():
         generate(input_format=args.input_format,
                  output_format=args.output_format,
                  panel_id=args.panel,
+                 font_size=args.font_size,
+                 show_dimensions=args.show_dimensions,
                  output_path=args.output,
                  result_path=args.result)
 
@@ -154,6 +162,8 @@ def calculate(method: common.Method,
 def generate(input_format: typing.Optional[json.Format],
              output_format: common.OutputFormat,
              panel_id: typing.Optional[str],
+             font_size: float,
+             show_dimensions: bool,
              output_path: Path,
              result_path: Path):
     if input_format is None and result_path == Path('-'):
@@ -167,9 +177,16 @@ def generate(input_format: typing.Optional[json.Format],
     validator.validate(result_schema_id, result_json)
     result = common.result_from_json(result_json)
 
+    # Create settings with defaults, then override font_size and show_dimensions
+    settings = common.OutputSettings()._replace(
+        font_size=font_size,
+        show_dimensions=show_dimensions
+    )
+
     data = opcut.generate.generate(result=result,
                                    output_format=output_format,
-                                   panel_id=panel_id)
+                                   panel_id=panel_id,
+                                   settings=settings)
 
     if output_path == Path('-'):
         stdout, sys.stdout = sys.stdout.detach(), None

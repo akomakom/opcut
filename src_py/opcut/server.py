@@ -96,11 +96,13 @@ class Server(aio.Resource):
 
         output_format = common.OutputFormat(request.query['output_format'])
         panel = request.query.get('panel')
+        font_size = float(request.query.get('font_size', '12.0'))
+        show_dimensions = request.query.get('show_dimensions', 'false').lower() == 'true'
         result = common.result_from_json(data)
 
         try:
             output = await asyncio.wait_for(
-                _generate(output_format, panel, result), self._timeout)
+                _generate(output_format, panel, result, font_size, show_dimensions), self._timeout)
 
         except asyncio.TimeoutError:
             return aiohttp.web.Response(status=400,
@@ -149,9 +151,11 @@ async def _calculate(method, params):
     raise Exception(stderr_data.decode('utf-8'))
 
 
-async def _generate(output_format, panel, result):
+async def _generate(output_format, panel, result, font_size=12.0, show_dimensions=False):
     args = [sys.executable, '-m', 'opcut', 'generate',
             '--output-format', output_format.value,
+            '--font-size', str(font_size),
+            *(['--show-dimensions'] if show_dimensions else []),
             *(['--panel', panel] if panel else [])]
     stdint_data = json.encode(common.result_to_json(result)).encode('utf-8')
 
